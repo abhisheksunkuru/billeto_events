@@ -5,9 +5,7 @@ class Event < ApplicationRecord
 
   scope :upcoming, -> { where("start_date >= ?", Time.current).order(start_date: :asc) }
 
-  def score
-    upvotes_count - downvotes_count
-  end
+  has_one :event_vote_summary, dependent: :destroy
 
   private
 

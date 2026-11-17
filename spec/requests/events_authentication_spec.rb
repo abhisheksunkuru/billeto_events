@@ -11,7 +11,7 @@ RSpec.describe "Events Voting Authentication", type: :request do
       expect(response).to redirect_to(root_path)
       follow_redirect!
       expect(response.body).to include("Please sign in to vote.")
-      expect(event.reload.upvotes_count).to eq(0)
+      expect(EventVoteSummary.find_by(event_id: event.id)).to be_nil
     end
 
     it "redirects downvote to root with an alert" do
@@ -20,13 +20,12 @@ RSpec.describe "Events Voting Authentication", type: :request do
       expect(response).to redirect_to(root_path)
       follow_redirect!
       expect(response.body).to include("Please sign in to vote.")
-      expect(event.reload.downvotes_count).to eq(0)
+      expect(EventVoteSummary.find_by(event_id: event.id)).to be_nil
     end
   end
 
   context "when user is authenticated via Clerk" do
     before do
-      # Stub the authentication helper in ApplicationController
       allow_any_instance_of(ApplicationController)
         .to receive(:current_user_id)
         .and_return("user_clerk_test_99")
@@ -36,7 +35,9 @@ RSpec.describe "Events Voting Authentication", type: :request do
       post upvote_event_path(event)
 
       expect(response).to redirect_to(events_path)
-      expect(event.reload.upvotes_count).to eq(1)
+      summary = EventVoteSummary.find_by!(event_id: event.id)
+      expect(summary.upvotes_count).to eq(1)
+      expect(summary.net_score).to eq(1)
     end
   end
 end

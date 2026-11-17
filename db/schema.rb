@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_03_154806) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_16_174145) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_154806) do
     t.index ["stream", "position"], name: "index_event_store_events_in_streams_on_stream_and_position", unique: true
   end
 
+  create_table "event_vote_summaries", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.integer "upvotes_count", default: 0, null: false
+    t.integer "downvotes_count", default: 0, null: false
+    t.integer "net_score", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_event_vote_summaries_on_event_id", unique: true
+  end
+
   create_table "events", force: :cascade do |t|
     t.string "external_id", null: false
     t.string "title", null: false
@@ -48,12 +58,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_03_154806) do
     t.datetime "end_date"
     t.string "image_url"
     t.string "url"
-    t.integer "upvotes_count", default: 0, null: false
-    t.integer "downvotes_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["external_id"], name: "index_events_on_external_id", unique: true
   end
 
+  create_table "processed_projections", force: :cascade do |t|
+    t.string "projection_name", null: false
+    t.string "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["projection_name", "event_id"], name: "index_processed_projections_on_projection_name_and_event_id", unique: true
+  end
+
   add_foreign_key "event_store_events_in_streams", "event_store_events", column: "event_id", primary_key: "event_id"
+  add_foreign_key "event_vote_summaries", "events"
 end

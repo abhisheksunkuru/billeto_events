@@ -79,7 +79,7 @@ RSpec.describe "Voting and Authentication Flow", type: :system do
       end
 
       expect(page).to have_content("Please sign in to vote.")
-      expect(event.reload.upvotes_count).to eq(0)
+      expect(EventVoteSummary.find_by(event_id: event.id)&.upvotes_count.to_i).to eq(0)
     end
   end
 
